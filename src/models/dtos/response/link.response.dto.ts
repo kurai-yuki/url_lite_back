@@ -12,5 +12,8 @@ export class LinkResponseDto {
   shortLink: string;
 
   @Expose()
-  createdBy: number
+  createdBy: number;
+
+  @Expose()
+  categoryId: number;
 }

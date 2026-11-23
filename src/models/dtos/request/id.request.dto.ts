@@ -1,10 +1,11 @@
-import { Exclude, Expose } from 'class-transformer';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { Exclude, Expose, Transform } from 'class-transformer';
+import { IsNotEmpty, IsNumber } from 'class-validator';
 
 @Exclude()
 export class IdRequestDto {
-  @IsString()
-  @IsNotEmpty()
   @Expose()
-  id: string;
+  @IsNotEmpty()
+  @IsNumber()
+  @Transform(({ value }) => Number(value))
+  id: number;
 }

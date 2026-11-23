@@ -10,12 +10,24 @@ import { User } from '@/entities/user';
 export class UserService {
   constructor(private userRepository: UserRepository) {}
 
+  async getUserByUserId(id: number): Promise<User> {
+    const user = await this.userRepository.getById(id);
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrando!', {
+        description: 'User with this id was not found.',
+      });
+    }
+
+    return user;
+  }
+
   async getUserByUsername(username: string): Promise<User> {
     const user = await this.userRepository.getUserByUsername(username);
 
     if (!user) {
       throw new NotFoundException('Usuário não encontrando!', {
-        description: 'User with this username not found.',
+        description: 'User with this username was not found.',
       });
     }
 

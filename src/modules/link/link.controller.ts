@@ -9,7 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { LinkService } from '@/link/link.service';
-import { IdRequestDto } from '@/dtos/request/id.request.dto';
+import { LinkIdRequestDto } from '@/dtos/request/link-id.request.dto';
 import { LinkResponseDto } from '@/dtos/response/link.response.dto';
 import { GetLinksByFilterRequestDto } from '@/dtos/request/get-links-by-filter.request.dto';
 
@@ -26,7 +26,7 @@ export class LinkController {
 
   @Get(':id')
   async getLinkById(
-    @Param() param: IdRequestDto,
+    @Param() param: LinkIdRequestDto,
   ): Promise<LinkResponseDto> {
     return this.linkService.getLinkById(param.id);
   }
@@ -39,7 +39,7 @@ export class LinkController {
   }
 
   @Delete(':id')
-  async deleteLink(@Param() param: IdRequestDto): Promise<void> {
+  async deleteLink(@Param() param: LinkIdRequestDto): Promise<void> {
     return this.linkService.deleteLinkById(param.id);
   }
 }
