@@ -3,6 +3,7 @@ export interface Link {
   originalLink: string;
   shortLink: string;
   createdBy: number;
+  categoryId: number;
   createdAt: Date | string;
   updatedAt: Date | string;
 }

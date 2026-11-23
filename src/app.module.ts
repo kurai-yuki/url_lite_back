@@ -1,4 +1,5 @@
 import knexConfig from '@/configs/database/knexfile';
+import { LinkCategoryModule } from '@/link-category/link-category.module';
 import { LinkModule } from '@/link/link.module';
 import { UserModule } from '@/user/user.module';
 import { Module } from '@nestjs/common';
@@ -25,6 +26,7 @@ import { KnexModule } from 'nest-knexjs';
     }),
     UserModule,
     LinkModule,
+    LinkCategoryModule,
   ],
 })
 export class AppModule {}

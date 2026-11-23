@@ -1,5 +1,5 @@
 import { Exclude, Expose } from 'class-transformer';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 @Exclude()
 export class CreateLinkRequestDto {
@@ -12,4 +12,10 @@ export class CreateLinkRequestDto {
   @IsNotEmpty()
   @Expose()
   username: string;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @IsOptional()
+  @Expose()
+  categoryId?: number;
 }
