@@ -19,12 +19,21 @@ export class BaseRepository<T> {
     return this.database(this.tableName).select().where('id', id).first();
   }
 
-  async create(data: Partial<T>): Promise<void> {
-    return this.database(this.tableName).insert(data);
+  async create(data: Partial<T>): Promise<T> {
+    const [response] = await this.database(this.tableName)
+      .insert(data)
+      .returning('*');
+
+    return response;
   }
 
-  async update(id: string | number, data: Partial<T>): Promise<number> {
-    return this.database(this.tableName).update(data).where('id', id);
+  async update(id: string | number, data: Partial<T>): Promise<T> {
+    const [response] = await this.database(this.tableName)
+      .update(data)
+      .where('id', id)
+      .returning('*');
+
+    return response;
   }
 
   async delete(id: string | number): Promise<number> {

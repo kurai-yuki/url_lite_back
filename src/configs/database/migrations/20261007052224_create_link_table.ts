@@ -2,9 +2,11 @@ import type { Knex } from 'knex';
 import { LINK_TABLE, USER_TABLE } from '../database-constants';
 
 export async function up(knex: Knex): Promise<void> {
+  const LINK_CHAR_SIZE = 1000;
+
   await knex.schema.createTable(LINK_TABLE, (table) => {
     table.string('id').notNullable().unique();
-    table.string('original_link').notNullable();
+    table.string('original_link', LINK_CHAR_SIZE).notNullable();
     table.string('short_link').notNullable();
     table
       .integer('created_by')
