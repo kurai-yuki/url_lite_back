@@ -9,6 +9,7 @@ import { plainToInstance } from 'class-transformer';
 import { LinkCategoryResponseDto } from '@/dtos/response/link-category.response.dto';
 import { CreateLinkCategoryRequestDto } from '@/dtos/request/create-link-category.request.dto';
 import { UserService } from '@/user/user.service';
+import { UpdateLinkCategoryRequestDto } from '@/dtos/request/update-link-category.request.dto';
 
 @Injectable()
 export class LinkCategoryService {
@@ -17,19 +18,30 @@ export class LinkCategoryService {
     private linkCategoryRepository: LinkCategoryRepository,
   ) {}
 
-  async getCategories(): Promise<LinkCategoryResponseDto[]> {
-    const categories = await this.linkCategoryRepository.get();
-
-    return plainToInstance(LinkCategoryResponseDto, categories);
-  }
-
   async getCategoriesByUserId(
     userId: number,
   ): Promise<LinkCategoryResponseDto[]> {
-    const category =
+    const categories =
       await this.linkCategoryRepository.getCategoryByUserId(userId);
 
-    return plainToInstance(LinkCategoryResponseDto, category);
+    const ids = categories.map((category) => category.id);
+
+    const linksCount =
+      await this.linkCategoryRepository.getMultipleLinksCount(ids);
+    const linksCountMap = new Map<number, number>(
+      linksCount.map((link) => [link.id, link.count]),
+    );
+
+    const response = categories.map((category) => {
+      const count = linksCountMap.get(category.id);
+
+      return {
+        ...category,
+        linkCount: count,
+      };
+    });
+
+    return plainToInstance(LinkCategoryResponseDto, response);
   }
 
   async getCategoryById(id: number): Promise<LinkCategoryResponseDto> {
@@ -41,10 +53,17 @@ export class LinkCategoryService {
       });
     }
 
-    return plainToInstance(LinkCategoryResponseDto, category);
+    const linkCount = await this.linkCategoryRepository.getLinkCount(id);
+
+    return plainToInstance(LinkCategoryResponseDto, {
+      ...category,
+      linkCount,
+    });
   }
 
-  async createCategory(payload: CreateLinkCategoryRequestDto): Promise<void> {
+  async createCategory(
+    payload: CreateLinkCategoryRequestDto,
+  ): Promise<LinkCategoryResponseDto> {
     const category =
       await this.linkCategoryRepository.getCategoryByName(payload);
 
@@ -57,10 +76,12 @@ export class LinkCategoryService {
     await this.userService.getUserByUserId(payload.userId);
 
     try {
-      await this.linkCategoryRepository.create({
+      const createdCategory = await this.linkCategoryRepository.create({
         name: payload.name,
         createdBy: payload.userId,
       });
+
+      return plainToInstance(LinkCategoryResponseDto, createdCategory);
     } catch (error) {
       throw new InternalServerErrorException(
         'Erro ao tentar salvar categoria!',
@@ -69,6 +90,26 @@ export class LinkCategoryService {
         },
       );
     }
+  }
+
+  async updateLinkCategory(
+    id: number,
+    payload: UpdateLinkCategoryRequestDto,
+  ): Promise<LinkCategoryResponseDto> {
+    const category =
+      await this.linkCategoryRepository.getCategoryByName(payload);
+
+    if (category?.name == payload.name) {
+      throw new ConflictException('Categoria com esse nome já existe!', {
+        description: 'Category with this name alredy exists!',
+      });
+    }
+
+    const updatedValue = await this.linkCategoryRepository.update(id, {
+      name: payload.name,
+    });
+
+    return plainToInstance(LinkCategoryResponseDto, updatedValue);
   }
 
   async deleteCategory(categoryId: number): Promise<void> {

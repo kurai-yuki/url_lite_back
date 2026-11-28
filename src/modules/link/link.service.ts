@@ -12,6 +12,7 @@ import { LinkResponseDto } from '@/dtos/response/link.response.dto';
 import { GetLinksByFilterRequestDto } from '@/dtos/request/get-links-by-filter.request.dto';
 import { generateRandomLinkId } from '../../utils';
 import { LinkCategoryService } from '@/link-category/link-category.service';
+import { LinkCategoryResponseDto } from '@/dtos/response/link-category.response.dto';
 
 @Injectable()
 export class LinkService {
@@ -47,16 +48,17 @@ export class LinkService {
     payload: CreateLinkRequestDto,
   ): Promise<LinkResponseDto> {
     let id = generateRandomLinkId();
-    let categoryId = payload.categoryId;
+    let linkCategory: LinkCategoryResponseDto;
     const user = await this.userService.getUserByUsername(payload.username);
     const baseUrl = EnvConfigService.get('FRONT_URL');
 
-    if (!categoryId) {
-      await this.createDefaultCategoryIfNotExists(user.id);
-      categoryId = 1;
+    if (!payload.linkCategoryId) {
+      linkCategory = await this.getDefaultLinkCategory(user.id);
+    } else {
+      linkCategory = await this.linkCategoryService.getCategoryById(
+        payload.linkCategoryId,
+      );
     }
-
-    await this.linkCategoryService.getCategoryById(categoryId);
 
     while (true) {
       const alredyExists = await this.linkRepository.getById(id);
@@ -68,18 +70,18 @@ export class LinkService {
       id = generateRandomLinkId();
     }
 
-    const link = {
+    const linkToCreate = {
       id,
       originalLink: payload.longLink,
       shortLink: `${baseUrl}/${id}`,
       createdBy: user.id,
-      categoryId: categoryId,
+      categoryId: linkCategory.id,
     };
 
     try {
-      await this.linkRepository.create(link);
+      const createdLink = await this.linkRepository.create(linkToCreate);
 
-      return link;
+      return plainToInstance(LinkResponseDto, createdLink);
     } catch (error) {
       throw new InternalServerErrorException('Erro ao tentar salvar link!', {
         cause: error,
@@ -87,20 +89,29 @@ export class LinkService {
     }
   }
 
-  private async createDefaultCategoryIfNotExists(
+  private async getDefaultLinkCategory(
     userId: number,
-  ): Promise<void> {
-    const categories =
+  ): Promise<LinkCategoryResponseDto> {
+    const defaultCategoryName = 'Padrão';
+    const linkCategories =
       await this.linkCategoryService.getCategoriesByUserId(userId);
 
-    const userHasCategory = categories.length > 0;
+    const defaultLinkCategory = linkCategories.find(
+      (category) => category.name === defaultCategoryName,
+    );
 
-    if (!userHasCategory) {
-      await this.linkCategoryService.createCategory({
-        name: 'Padrão',
-        userId,
-      });
+    if (!defaultLinkCategory) {
+      const createdLinkCategory = await this.linkCategoryService.createCategory(
+        {
+          name: defaultCategoryName,
+          userId,
+        },
+      );
+
+      return createdLinkCategory;
     }
+
+    return defaultLinkCategory;
   }
 
   async deleteLinkById(id: string): Promise<void> {

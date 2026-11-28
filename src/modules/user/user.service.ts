@@ -4,13 +4,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { UserRepository } from '@/user/user.repository';
-import { User } from '@/entities/user';
+import { UserResponseDto } from '@/dtos/response/user.response.dto';
+import { plainToInstance } from 'class-transformer';
 
 @Injectable()
 export class UserService {
   constructor(private userRepository: UserRepository) {}
 
-  async getUserByUserId(id: number): Promise<User> {
+  async getUserByUserId(id: number): Promise<UserResponseDto> {
     const user = await this.userRepository.getById(id);
 
     if (!user) {
@@ -19,10 +20,10 @@ export class UserService {
       });
     }
 
-    return user;
+    return plainToInstance(UserResponseDto, user);
   }
 
-  async getUserByUsername(username: string): Promise<User> {
+  async getUserByUsername(username: string): Promise<UserResponseDto> {
     const user = await this.userRepository.getUserByUsername(username);
 
     if (!user) {
@@ -31,10 +32,10 @@ export class UserService {
       });
     }
 
-    return user;
+    return plainToInstance(UserResponseDto, user);
   }
 
-  async createUser(username: string): Promise<User> {
+  async createUser(username: string): Promise<UserResponseDto> {
     const alredyExists = await this.userRepository.getUserByUsername(username);
     if (alredyExists) {
       throw new ConflictException('Usuário com esse nome já existe!', {
@@ -42,10 +43,10 @@ export class UserService {
       });
     }
 
-    await this.userRepository.create({
+    const user = await this.userRepository.create({
       username,
     });
 
-    return this.getUserByUsername(username);
+    return plainToInstance(UserResponseDto, user);
   }
 }

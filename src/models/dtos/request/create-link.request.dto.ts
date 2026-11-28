@@ -17,5 +17,5 @@ export class CreateLinkRequestDto {
   @IsNotEmpty()
   @IsOptional()
   @Expose()
-  categoryId?: number;
+  linkCategoryId?: number;
 }

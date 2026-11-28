@@ -10,4 +10,7 @@ export class LinkCategoryResponseDto {
 
   @Expose()
   createdBy: number;
+
+  @Expose()
+  linkCount: number;
 }
