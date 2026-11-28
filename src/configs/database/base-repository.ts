@@ -20,20 +20,20 @@ export class BaseRepository<T> {
   }
 
   async create(data: Partial<T>): Promise<T> {
-    const [response] = await this.database(this.tableName)
+    const response = await this.database(this.tableName)
       .insert(data)
       .returning('*');
 
-    return response;
+    return response[0];
   }
 
   async update(id: string | number, data: Partial<T>): Promise<T> {
-    const [response] = await this.database(this.tableName)
+    const response = await this.database(this.tableName)
       .update(data)
       .where('id', id)
       .returning('*');
 
-    return response;
+    return response[0];
   }
 
   async delete(id: string | number): Promise<number> {
