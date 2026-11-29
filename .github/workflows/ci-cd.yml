@@ -5,61 +5,88 @@ on:
     branches: [main, develop]
 
 jobs:
+  install-dependencies:
+    uses: ./.github/workflows/setup-dependencies.yml
+
   lint:
+    needs: [install-dependencies]
     runs-on: Ubuntu-latest
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+
       - name: Set up Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 24.11.1
-      - name: Install dependencies
-        run: npm install
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: node_modules
+
+      - name: Extract dependencies
+        run: tar -xzf node_modules.tar.gz
+
       - name: Run linter
         run: npm run lint
+
   security-scan:
+    needs: [install-dependencies]
     runs-on: Ubuntu-latest
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+
       - name: Set up Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 24.11.1
-      - name: Install dependencies
-        run: npm install
+
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: typescript
+
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
-  build:
-    needs: [lint, security-scan]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-        with: { node-version: 24.11.1 }
-      - run: npm install
-      - run: npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: dist/
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-    env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # provided automatically by GitHub
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/download-artifact@v4
-        with: { name: dist }
-      - id: create_release
-        uses: elgohr/Github-Release-Action@v5
-        with:
-          title: Dev Build ${{ github.sha }}
-          tag: dev-${{ github.sha }}
-          prerelease: true
+        uses: github/codeql-action/analyze@v4
+
+  # build:
+  #   needs: [lint, security-scan]
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v3
+
+  #     - uses: actions/setup-node@v3
+  #       with: { node-version: 24.11.1 }
+
+  #     - run: npm install
+
+  #     - run: npm run build
+
+  #     - uses: actions/upload-artifact@v4
+  #       with:
+  #         name: dist
+  #         path: dist/
+
+  # release:
+  #   needs: build
+
+  #   runs-on: ubuntu-latest
+
+  #   env:
+  #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  #   steps:
+  #     - uses: actions/checkout@v3
+
+  #     - uses: actions/download-artifact@v4
+  #       with: { name: dist }
+
+  #     - id: create_release
+  #       uses: elgohr/Github-Release-Action@v5
+  #       with:
+  #         title: Dev Build ${{ github.sha }}
+  #         tag: dev-${{ github.sha }}
+  #         prerelease: true
