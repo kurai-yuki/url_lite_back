@@ -1,0 +1,72 @@
+name: Code Check
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+  workflow_call:
+      inputs:
+        enviroment: 
+          description: 'Target environment'
+          required: true
+          default: development
+          type: string
+jobs:
+  lint:
+    runs-on: Ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.1
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linter
+        run: npm run lint
+
+  security-scan:
+    runs-on: Ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.1
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-node@v3
+        with: { node-version: 24.11.1 }
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Artifact 
+        uses: actions/upload-artifact@v4
+        if: ${{inputs.enviroment == 'production'}} 
+        with:
+          name: dist
+          path: dist/
