@@ -9,10 +9,7 @@ export class LinkResponseDto {
   name: string;
 
   @Expose()
-  originalLink: string;
-
-  @Expose()
-  shortLink: string;
+  url: string;
 
   @Expose()
   createdBy: number;

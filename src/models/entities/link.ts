@@ -1,8 +1,7 @@
 export interface Link {
   id: string;
   name: string;
-  originalLink: string;
-  shortLink: string;
+  url: string;
   createdBy: number;
   categoryId: number;
   createdAt: Date | string;

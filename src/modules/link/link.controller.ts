@@ -34,10 +34,10 @@ export class LinkController {
   }
 
   @Post()
-  async createShortLink(
+  async createLink(
     @Body() body: CreateLinkRequestDto,
   ): Promise<LinkResponseDto> {
-    return this.linkService.createShortLink(body);
+    return this.linkService.createLink(body);
   }
 
   @Patch(':id')

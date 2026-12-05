@@ -4,7 +4,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { LinkRepository } from '@/link/link.repository';
-import { EnvConfigService } from '@/configs/env-config.service';
 import { CreateLinkRequestDto } from '@/dtos/request/create-link.request.dto';
 import { UserService } from '@/user/user.service';
 import { instanceToPlain, plainToInstance } from 'class-transformer';
@@ -44,16 +43,15 @@ export class LinkService {
     return plainToInstance(LinkResponseDto, link);
   }
 
-  async createShortLink(
-    payload: CreateLinkRequestDto,
-  ): Promise<LinkResponseDto> {
+  async createLink(payload: CreateLinkRequestDto): Promise<LinkResponseDto> {
     let id = generateRandomLinkId();
     let linkCategory: LinkCategoryResponseDto;
-    const user = await this.userService.getUserByUsername(payload.username);
-    const baseUrl = EnvConfigService.get('FRONT_URL');
+    const { name, url, userId } = payload;
+
+    await this.userService.getUserByUserId(userId);
 
     if (!payload.linkCategoryId) {
-      linkCategory = await this.getDefaultLinkCategory(user.id);
+      linkCategory = await this.getDefaultLinkCategory(userId);
     } else {
       linkCategory = await this.linkCategoryService.getCategoryById(
         payload.linkCategoryId,
@@ -73,10 +71,9 @@ export class LinkService {
     try {
       const createdLink = await this.linkRepository.create({
         id,
-        name: payload?.name,
-        originalLink: payload.longLink,
-        shortLink: `${baseUrl}/${id}`,
-        createdBy: user.id,
+        name,
+        url,
+        createdBy: userId,
         categoryId: linkCategory.id,
       });
 
