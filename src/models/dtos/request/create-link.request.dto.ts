@@ -6,12 +6,12 @@ export class CreateLinkRequestDto {
   @IsString()
   @IsNotEmpty()
   @Expose()
-  longLink: string;
+  url: string;
 
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
   @Expose()
-  username: string;
+  userId: number;
 
   @IsNumber()
   @IsNotEmpty()
