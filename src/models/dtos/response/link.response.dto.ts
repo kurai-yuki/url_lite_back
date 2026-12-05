@@ -6,6 +6,9 @@ export class LinkResponseDto {
   id: string;
 
   @Expose()
+  name: string;
+
+  @Expose()
   originalLink: string;
 
   @Expose()

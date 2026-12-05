@@ -1,5 +1,6 @@
 export interface Link {
   id: string;
+  name: string;
   originalLink: string;
   shortLink: string;
   createdBy: number;

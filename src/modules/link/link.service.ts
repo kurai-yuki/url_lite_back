@@ -70,16 +70,15 @@ export class LinkService {
       id = generateRandomLinkId();
     }
 
-    const linkToCreate = {
-      id,
-      originalLink: payload.longLink,
-      shortLink: `${baseUrl}/${id}`,
-      createdBy: user.id,
-      categoryId: linkCategory.id,
-    };
-
     try {
-      const createdLink = await this.linkRepository.create(linkToCreate);
+      const createdLink = await this.linkRepository.create({
+        id,
+        name: payload?.name,
+        originalLink: payload.longLink,
+        shortLink: `${baseUrl}/${id}`,
+        createdBy: user.id,
+        categoryId: linkCategory.id,
+      });
 
       return plainToInstance(LinkResponseDto, createdLink);
     } catch (error) {
@@ -87,6 +86,13 @@ export class LinkService {
         cause: error,
       });
     }
+  }
+
+  async updateLinkName(id: string, name: string): Promise<LinkResponseDto> {
+    await this.getLinkById(id);
+
+    const data = this.linkRepository.update(id, { name });
+    return plainToInstance(LinkResponseDto, data);
   }
 
   private async getDefaultLinkCategory(
