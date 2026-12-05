@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -12,6 +13,7 @@ import { LinkService } from '@/link/link.service';
 import { LinkIdRequestDto } from '@/dtos/request/link-id.request.dto';
 import { LinkResponseDto } from '@/dtos/response/link.response.dto';
 import { GetLinksByFilterRequestDto } from '@/dtos/request/get-links-by-filter.request.dto';
+import { updateLinkName } from '@/dtos/request/update-link-name.dto';
 
 @Controller('link')
 export class LinkController {
@@ -36,6 +38,14 @@ export class LinkController {
     @Body() body: CreateLinkRequestDto,
   ): Promise<LinkResponseDto> {
     return this.linkService.createShortLink(body);
+  }
+
+  @Patch(':id')
+  async updateLinkName(
+    @Param() param: LinkIdRequestDto,
+    @Body() body: updateLinkName,
+  ): Promise<LinkResponseDto> {
+    return this.linkService.updateLinkName(param.id, body.name);
   }
 
   @Delete(':id')

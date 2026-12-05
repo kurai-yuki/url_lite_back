@@ -18,4 +18,10 @@ export class CreateLinkRequestDto {
   @IsOptional()
   @Expose()
   linkCategoryId?: number;
+
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  @Expose()
+  name?: string;
 }
